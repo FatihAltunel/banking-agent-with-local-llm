@@ -25,13 +25,14 @@ def _log_metrics(response) -> None:
     )
 
 
-def chat(messages: list[dict]) -> str:
+def chat(messages: list, tools: list[dict]) -> ollama.Message:
     full_messages = [{"role":"system","content":config.SYSTEM_PROMPT}, *messages]
 
     try:
         response = _client.chat(
             model=config.MODEL,
             messages=full_messages,
+            tools=tools,
             think=False, # think, istekte düşünmeyi açar ya da kapatır. thinking ise modelin düşünme metnidir. 
             options={
                 "num_ctx": config.NUM_CTX, 
@@ -46,8 +47,8 @@ def chat(messages: list[dict]) -> str:
         raise LLMError(f"LLM returned an error: {e}") from e
     
     _log_metrics(response)
-    content = response.message.content
-    if not content:
+    message = response.message
+    if not message.content and not message.tool_calls:
         raise LLMError("LLM returned an empty response.")
-    return content #hata metinlerini return ile döndürseydik main.py bu hata metinlerini modelin gerçek dönüşü sanardı.
+    return message #message, modelin verdiği cevaptır. content ve tool_calls içerir. content, modelin verdiği cevaptır. tool_calls, modelin çağırdığı tool'ların listesidir.
 

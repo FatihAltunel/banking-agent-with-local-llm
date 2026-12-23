@@ -1,9 +1,13 @@
 import logging
-from agent.llm import chat, LLMError
+from agent.agent import run_agent
+from agent.llm import LLMError
 from agent import config   
+from agent.db import DatabaseError
 
 logging.basicConfig(format="[%(name)s] %(message)s")
 logging.getLogger("agent").setLevel(logging.INFO)
+
+CUSTOMER_ID = "1001"   # gerçek sistemde oturumdan gelir
 
 def main() ->None:
     history: list[dict] = [] 
@@ -23,14 +27,17 @@ def main() ->None:
 
         user_message = {"role": "user", "content": text}
         try:
-            answer=chat([*history, user_message])
+            answer, history_text = run_agent(history, text, CUSTOMER_ID)
         except LLMError as e:
             print(f"Asistan: Bir hata oluştu: {e}")
+            continue
+        except DatabaseError: #Mesajı kod yazınca hem ikinci model isteğini beklemeyiz hem de model bir neden uyduramaz
+            print("Asistan: Şu an kart bilgilerinize ulaşamıyorum. Lütfen biraz sonra tekrar deneyin.")
             continue
 
         print("Asistan:", answer)
         history.append(user_message)
-        history.append({"role": "assistant", "content": answer})
+        history.append({"role": "assistant", "content": history_text})
         history = history[-config.MAX_HISTORY_TURNS*2:] #Her turda kullanıcı ve asistan mesajları vardır, bu yüzden 2 ile çarpılır.
 
 if __name__ == "__main__": # Dosya doğrudan çalıştırılırsa main() çağrılır, import edilirse çağrılmaz
