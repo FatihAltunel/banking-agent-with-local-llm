@@ -6,7 +6,7 @@ from agent.tools import TOOLS, run_tool
 
 logger = logging.getLogger(__name__)
 
-DATA_SHOWN = "Kart bilgileriniz ekranda gösterildi."
+DATA_SHOWN = "İstenen bilgiler ekranda gösterildi."
 
 
 def run_agent(history: list[dict], text: str, customer_id: str) -> tuple[str, str]:
@@ -24,7 +24,7 @@ def run_agent(history: list[dict], text: str, customer_id: str) -> tuple[str, st
         for call in message.tool_calls:
             name = call.function.name
             logger.info("tool istendi: %r", name)
-            result = run_tool(name, customer_id)
+            result = run_tool(name, call.function.arguments, customer_id)
             is_error = '"error"' in result
             logger.info("tool sonucu: %s", "hata" if is_error else "başarılı")
             if not is_error:

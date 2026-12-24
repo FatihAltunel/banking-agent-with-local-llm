@@ -16,7 +16,7 @@ class DatabaseError(Exception):
     """Veritabanından veri alınamadığında fırlatılır."""
 
 
-def fetch_all(sql: str, params: tuple | None = None) -> list[dict]:
+def fetch_all(sql: str, params: tuple | dict | None = None) -> list[dict]:
     """SELECT çalıştırır, her satırı kolon adı -> değer sözlüğü olarak döndürür."""
     try:
         with psycopg.connect(
