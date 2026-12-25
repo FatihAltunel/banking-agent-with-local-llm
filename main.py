@@ -27,7 +27,7 @@ def main() ->None:
 
         user_message = {"role": "user", "content": text}
         try:
-            answer, history_text = run_agent(history, text, CUSTOMER_ID)
+            result = run_agent(history, text, CUSTOMER_ID)
         except LLMError as e:
             print(f"Asistan: Bir hata oluştu: {e}")
             continue
@@ -35,9 +35,9 @@ def main() ->None:
             print("Asistan: Şu an kart bilgilerinize ulaşamıyorum. Lütfen biraz sonra tekrar deneyin.")
             continue
 
-        print("Asistan:", answer)
+        print("Asistan:", result.answer)
         history.append(user_message)
-        history.append({"role": "assistant", "content": history_text})
+        history.append({"role": "assistant", "content": result.history_text})
         history = history[-config.MAX_HISTORY_TURNS*2:] #Her turda kullanıcı ve asistan mesajları vardır, bu yüzden 2 ile çarpılır.
 
 if __name__ == "__main__": # Dosya doğrudan çalıştırılırsa main() çağrılır, import edilirse çağrılmaz
