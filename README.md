@@ -83,9 +83,16 @@ Bu yüzden müşteri tam cevabı ekranda görür, geçmişe ise `İstenen bilgil
 
 ## Tool seçimi ölçümü
 
-`eval_tool_choice.py` 12 soruyu 5'er kez sorar, doğru tool'un ve doğru parametrelerin seçilip seçilmediğini sayar. 24 Aralık 2026 ölçümü: **60/60**.
+`eval_tool_choice.py` 12 soruyu 5'er kez sorar, doğru tool'un ve doğru parametrelerin seçilip seçilmediğini sayar. Yanlış tool, gereksiz tool ve birden fazla tool çağrısı yanlış sayılır. 25 Aralık 2026 ölçümü: **60/60**.
 
 Bu sonuç sadece yazılan 12 soruyu kapsar, cevap metninin doğruluğunu ölçmez. Model, prompt veya tool tanımı değiştiğinde yeniden çalıştırılmalıdır.
+
+Puanlamayı yapan `is_correct` fonksiyonunun kendi testleri `test_eval_tool_choice.py` dosyasındadır. Sahte model mesajları kullandıkları için Ollama ve PostgreSQL gerektirmezler:
+
+```powershell
+pip install pytest
+python -m pytest
+```
 
 ## Kurulum
 
@@ -168,6 +175,7 @@ Veri 20 Aralık 2026'da bittiği için agent bu tarihi "bugün" kabul eder. Değ
 | `agent/config.py` | Model, sınırlar ve system prompt |
 | `db/` | Tablolar, sentetik veri ve salt okunur kullanıcı |
 | `eval_tool_choice.py` | Tool seçimi ölçümü |
+| `test_eval_tool_choice.py` | Ölçümün puanlama kodunun testleri |
 
 ## Bilinen sınırlar
 

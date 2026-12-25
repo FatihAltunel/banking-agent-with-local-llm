@@ -27,30 +27,41 @@ CASES = [
 
 
 def is_correct(message, tool_name: str | None, arguments: dict) -> bool:
-    if not message.tool_calls:
-        return tool_name is None
-    call = message.tool_calls[0].function
+    calls = message.tool_calls or []
+    if tool_name is None:
+        return not calls
+    if len(calls) != 1 or calls[0].function.name != tool_name: #yanlış tool çağrısı varsa burada False döner
+        return False
+
+    call = calls[0].function
     if call.name == "get_transactions" and "period" not in arguments and "merchant" not in arguments:
         return call.arguments.get("period", "all") == "all"
-    return all(call.arguments.get(key) == value for key, value in arguments.items())
 
+    for key, value in arguments.items(): #argument'in boş olduğu durumlarda döngü hiç çalışmaz.
+        if call.arguments.get(key) != value:
+            return False
+    return True
+    
+def main() -> None:
+    total = 0
+    for question, tool_name, arguments in CASES:
+        success = 0
+        wrong_example = None
+        for _ in range(RUNS):
+            message = chat([*HISTORY, {"role": "user", "content": question}], TOOLS)
+            if is_correct(message, tool_name, arguments):
+                success += 1
+            elif message.tool_calls:
+                call = message.tool_calls[0].function
+                wrong_example = f"{call.name} {dict(call.arguments)}"
+            else:
+                wrong_example = message.content
+        total += success
+        print(f"{success}/{RUNS}  {question}")
+        if wrong_example:
+            print("      yanlış örnek:", wrong_example)
 
-total = 0
-for question, tool_name, arguments in CASES:
-    success = 0
-    wrong_example = None
-    for _ in range(RUNS):
-        message = chat([*HISTORY, {"role": "user", "content": question}], TOOLS)
-        if is_correct(message, tool_name, arguments):
-            success += 1
-        elif message.tool_calls:
-            call = message.tool_calls[0].function
-            wrong_example = f"{call.name} {dict(call.arguments)}"
-        else:
-            wrong_example = message.content
-    total += success
-    print(f"{success}/{RUNS}  {question}")
-    if wrong_example:
-        print("      yanlış örnek:", wrong_example)
+    print(f"\nTOPLAM: {total}/{len(CASES) * RUNS}")
 
-print(f"\nTOPLAM: {total}/{len(CASES) * RUNS}")
+if __name__ == "__main__": # Dosya doğrudan çalıştırılırsa main() çağrılır, import edilirse çağrılmaz
+    main()
